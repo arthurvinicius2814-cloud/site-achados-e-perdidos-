@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achados e Perdidos - Sistema Completo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary: #00ffff; --secondary: #ff00ff; --accent: #7877c6; --bg: #0a0a0f; --card: rgba(20,20,35,0.9); --text: #e0e0e0; --success: #00ff88; --warning: #ffaa00; --danger: #ff4444; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Roboto', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; position: relative; }
+    body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 20% 80%, rgba(120,119,198,0.2) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(0,255,255,0.1) 0%, transparent 50%); z-index: -1; pointer-events: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    header { text-align: center; padding: 2rem 1rem; margin-bottom: 1rem; }
+    header h1 { font-family: 'Orbitron', monospace; font-size: 2.8rem; background: linear-gradient(45deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 40px rgba(0,255,255,0.3); margin-bottom: 0.5rem; }
+    header p { color: #888; font-size: 1.1rem; }
+    .card { background: var(--card); backdrop-filter: blur(20px); border: 1px solid rgba(120,119,198,0.3); border-radius: 20px; padding: 2.5rem; margin-bottom: 2rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+    .hidden { display: none !important; }
+    input, button, select, textarea { width: 100%; padding: 14px; margin-bottom: 1rem; border: 2px solid rgba(120,119,198,0.4); border-radius: 12px; font-size: 16px; background: rgba(10,10,20,0.8); color: var(--text); transition: all 0.3s ease; font-family: 'Roboto', sans-serif; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 20px rgba(0,255,255,0.2); }
+    button, .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: #000; border: none; font-weight: 700; font-family: 'Orbitron', monospace; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; position: relative; overflow: hidden; transition: all 0.3s ease; }
+    button:hover, .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,255,255,0.4); }
+    .btn-secondary { background: linear-gradient(45deg, #444, #666); color: #fff; }
+    .btn-danger { background: linear-gradient(45deg, #ff4444, #cc0000); color: #fff; }
+    .btn-success { background: linear-gradient(45deg, #00ff88, #00cc66); color: #000; }
+    .tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; justify-content: center; flex-wrap: wrap; }
+    .tab { padding: 12px 30px; border-radius: 50px; cursor: pointer; border: 1px solid rgba(120,119,198,0.5); background: rgba(10,10,20,0.8); color: var(--text); font-family: 'Orbitron', monospace; font-size: 14px; transition: all 0.3s; }
+    .tab.active { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: #000; border-color: transparent; box-shadow: 0 0 20px rgba(0,255,255,0.3); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-box { background: rgba(30,30,50,0.6); border: 1px solid rgba(120,119,198,0.3); border-radius: 15px; padding: 1.5rem; text-align: center; transition: all 0.3s; }
+    .stat-box:hover { transform: translateY(-5px); }
+    .stat-number { font-family: 'Orbitron', monospace; font-size: 2.2rem; font-weight: 900; background: linear-gradient(45deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-label { color: #888; font-size: 0.9rem; margin-top: 0.3rem; }
+    .filters { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .filters input, .filters select { flex: 1; min-width: 200px; margin-bottom: 0; }
+    .action-bar { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .action-bar button { flex: 1; min-width: 150px; }
+    .item-card { background: rgba(30,30,50,0.6); border: 1px solid rgba(120,119,198,0.3); border-radius: 15px; padding: 1.5rem; margin-bottom: 1rem; display: grid; grid-template-columns: 90px 1fr auto; gap: 1.5rem; transition: all 0.3s; position: relative; overflow: hidden; }
+    .item-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+    .item-card.type-lost::before { background: linear-gradient(180deg, var(--danger), #ff6666); }
+    .item-card.type-found::before { background: linear-gradient(180deg, var(--success), #66ffaa); }
+    .item-card.resolved { opacity: 0.6; }
+    .item-card.resolved::before { display: none; }
+    .item-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,255,255,0.15); }
+    .item-img { width: 90px; height: 90px; object-fit: cover; border-radius: 12px; border: 2px solid rgba(0,255,255,0.3); }
+    .item-img-placeholder { width: 90px; height: 90px; border-radius: 12px; background: rgba(120,119,198,0.2); display: flex; align-items: center; justify-content: center; font-size: 2rem; border: 2px dashed rgba(120,119,198,0.4); }
+    .item-info h3 { font-family: 'Orbitron', monospace; font-size: 1.2rem; color: var(--primary); margin-bottom: 0.3rem; }
+    .item-meta { display: flex; gap: 1rem; flex-wrap: wrap; margin: 0.5rem 0; font-size: 0.9rem; color: #aaa; }
+    .item-meta span { display: flex; align-items: center; gap: 0.3rem; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-right: 0.5rem; }
+    .badge-lost { background: rgba(255,68,68,0.2); color: var(--danger); border: 1px solid var(--danger); }
+    .badge-found { background: rgba(0,255,136,0.2); color: var(--success); border: 1px solid var(--success); }
+    .badge-resolved { background: rgba(136,136,136,0.2); color: #888; border: 1px solid #888; }
+    .badge-active { background: rgba(0,255,255,0.2); color: var(--primary); border: 1px solid var(--primary); }
+    .item-actions { display: flex; flex-direction: column; gap: 0.5rem; }
+    .item-actions button { padding: 8px 16px; font-size: 12px; margin-bottom: 0; white-space: nowrap; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+    .modal-box { background: var(--card); border: 1px solid rgba(120,119,198,0.4); border-radius: 20px; padding: 2.5rem; max-width: 550px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; }
+    .modal-box h2 { font-family: 'Orbitron', monospace; margin-bottom: 1.5rem; text-align: center; background: linear-gradient(45deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .close-modal { position: absolute; top: 15px; right: 20px; background: none; border: none; color: #888; font-size: 1.5rem; cursor: pointer; width: auto; padding: 0; }
+    .user-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding: 1rem 1.5rem; background: rgba(30,30,50,0.6); border-radius: 15px; border: 1px solid rgba(120,119,198,0.3); flex-wrap: wrap; gap: 1rem; }
+    .user-bar span { color: var(--primary); font-weight: 500; }
+    .empty-state { text-align: center; padding: 4rem 2rem; color: #666; }
+    .empty-state .icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.5; }
+    footer { text-align: center; padding: 3rem 1rem; color: #555; border-top: 1px solid rgba(120,119,198,0.2); margin-top: 3rem; }
+    footer a { color: var(--primary); text-decoration: none; }
+    .toast { position: fixed; bottom: 30px; right: 30px; padding: 1rem 2rem; border-radius: 12px; color: #fff; font-weight: 500; z-index: 2000; animation: slideIn 0.3s ease; }
+    .toast.success { background: linear-gradient(45deg, #00cc66, #00ff88); color: #000; }
+    .toast.error { background: linear-gradient(45deg, #cc0000, #ff4444); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @media (max-width: 768px) { header h1 { font-size: 1.8rem; } .item-card { grid-template-columns: 1fr; text-align: center; } .item-img, .item-img-placeholder { margin: 0 auto; } .item-actions { flex-direction: row; justify-content: center; flex-wrap: wrap; } .filters, .action-bar { flex-direction: column; } .action-bar button { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="authSection">
+      <header><h1>🌌 ACHADOS &amp; PERDIDOS</h1><p>Sistema completo para gerenciar itens perdidos e encontrados</p></header>
+      <div class="card" style="max-width: 500px; margin: 0 auto;">
+        <div class="tabs">
+          <div class="tab active" onclick="switchAuthTab('login', this)">Entrar</div>
+          <div class="tab" onclick="switchAuthTab('register', this)">Criar Conta</div>
+        <div id="loginForm">
+          <h2 style="text-align:center; margin-bottom:1.5rem; font-family:Orbitron,sans-serif;">🔐 Acesso ao Sistema</h2>
+          <input type="text" id="loginUser" placeholder="Usuário">
+          <input type="password" id="loginPass" placeholder="Senha">
+          <button onclick="login()">Entrar no Sistema</button>
+        </div>
+        <div id="registerForm" class="hidden">
+          <h2 style="text-align:center; margin-bottom:1.5rem; font-family:Orbitron,sans-serif;">✨ Nova Conta</h2>
+          <input type="text" id="regUser" placeholder="Escolha um usuário">
+          <input type="password" id="regPass" placeholder="Crie uma senha">
+          <input type="password" id="regPass2" placeholder="Confirme a senha">
+          <button onclick="register()">Criar Conta</button>
+        </div>
+    </div>
+
+    <div id="appSection" class="hidden">
+      <header><h1>🌌 ACHADOS &amp; PERDIDOS</h1><p>Bem-vindo ao sistema completo</p></header>
+      <div class="user-bar"><div>👤 Logado como: <span id="currentUser"></span></div><div><button class="btn-secondary" onclick="logout()" style="width:auto; padding:10px 24px;">🚪 Sair</button></div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-number" id="statTotal">0</div><div class="stat-label">Total de Itens</div>
+        <div class="stat-box"><div class="stat-number" id="statLost">0</div><div class="stat-label">Perdidos</div>
+        <div class="stat-box"><div class="stat-number" id="statFound">0</div><div class="stat-label">Encontrados</div>
+        <div class="stat-box"><div class="stat-number" id="statActive">0</div><div class="stat-label">Em Aberto</div>
+        <div class="stat-box"><div class="stat-number" id="statResolved">0</div><div class="stat-label">Resolvidos</div>
+      </div>
+      <div class="filters">
+        <input type="text" id="searchInput" placeholder="🔍 Buscar por título ou descrição..." oninput="renderItems()">
+        <select id="filterType" onchange="renderItems()"><option value="">Todos os tipos</option><option value="lost">📦 Perdidos</option><option value="found">✅ Encontrados</option></select>
+        <select id="filterStatus" onchange="renderItems()"><option value="">Todos os status</option><option value="active">⏳ Em aberto</option><option value="resolved">✅ Resolvidos</option></select>
+      </div>
+      <div class="action-bar">
+        <button onclick="openModal()">➕ Novo Relato</button>
+        <button class="btn-success" onclick="exportData()">📥 Exportar Dados</button>
+        <button class="btn-secondary" onclick="importData()">📤 Importar Dados</button>
+      </div>
+      <div id="itemsList"></div>
+
+    <div id="modal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
+      <div class="modal-box">
+        <button class="close-modal" onclick="closeModal()">✕</button>
+        <h2 id="modalTitle">➕ Novo Relato</h2>
+        <form id="itemForm" onsubmit="saveItem(event)">
+          <input type="hidden" id="editId">
+          <input type="text" id="itemTitle" placeholder="Título do item *" required>
+          <textarea id="itemDesc" placeholder="Descrição detalhada do item *" rows="3" required></textarea>
+          <input type="text" id="itemLocation" placeholder="Local onde foi perdido/encontrado *" required>
+          <input type="text" id="itemContact" placeholder="Telefone ou email para contato *" required>
+          <input type="text" id="itemReward" placeholder="Recompensa (opcional)">
+          <select id="itemType" required><option value="">Selecione o tipo...</option><option value="lost">📦 Item Perdido</option><option value="found">✅ Item Encontrado</option></select>
+          <input type="file" id="itemPhoto" accept="image/*" onchange="previewPhoto(this)">
+          <div id="photoPreview" style="margin-bottom:1rem; text-align:center;"></div>
+          <div style="display:flex; gap:1rem;"><button type="submit" style="flex:1;">💾 Salvar</button><button type="button" class="btn-secondary" onclick="closeModal()" style="flex:1;">❌ Cancelar</button></div>
+        </form>
+      </div>
+
+    <footer>
+      <p>🌌 Sistema Achados &amp; Perdidos - Completo e Offline</p>
+      <p>💾 Todos os dados são salvos localmente no seu navegador</p>
+      <p>📧 Suporte: <a href="mailto:arthurvinicius2814@gmail.com">arthurvinicius2814@gmail.com</a></p>
+      <p style="margin-top:1rem; font-size:0.85rem;">Compartilhe este arquivo HTML com quem precisar!</p>
+    </footer>
+  </div>
+
+  <script>
+    var DB = {
+      getUsers: function() { return JSON.parse(localStorage.getItem('ach_users') || '[]'); },
+      setUsers: function(u) { localStorage.setItem('ach_users', JSON.stringify(u)); },
+      getItems: function() { return JSON.parse(localStorage.getItem('ach_items') || '[]'); },
+      setItems: function(i) { localStorage.setItem('ach_items', JSON.stringify(i)); },
+      getSession: function() { try { return JSON.parse(localStorage.getItem('ach_session')); } catch(e) { return null; } },
+      setSession: function(s) { localStorage.setItem('ach_session', JSON.stringify(s)); },
+      clearSession: function() { localStorage.removeItem('ach_session'); }
+    };
+
+    var currentUser = null;
+    var editingId = null;
+    var photoData = '';
+
+    function switchAuthTab(tab, el) {
+      var tabs = document.querySelectorAll('.tab');
+      tabs.forEach(function(t) { t.classList.remove('active'); });
+      if (el) { el.classList.add('active'); }
+      else { tabs[tab === 'login' ? 0 : 1].classList.add('active'); }
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+    }
+
+    function toast(msg, type) {
+      var t = document.createElement('div');
+      t.className = 'toast ' + type;
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(function() { t.remove(); }, 3000);
+    }
+
+    function register() {
+      var user = document.getElementById('regUser').value.trim();
+      var pass = document.getElementById('regPass').value;
+      var pass2 = document.getElementById('regPass2').value;
+      if (!user || !pass) return toast('Preencha todos os campos!', 'error');
+      if (pass !== pass2) return toast('As senhas não coincidem!', 'error');
+      if (pass.length < 4) return toast('Mínimo 4 caracteres!', 'error');
+      var users = DB.getUsers();
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].username === user) return toast('Usuário já existe!', 'error');
+      }
+      users.push({ username: user, password: pass, createdAt: new Date().toISOString() });
+      DB.setUsers(users);
+      toast('Conta criada! Faça login.', 'success');
+      document.getElementById('regUser').value = '';
+      document.getElementById('regPass').value = '';
+      document.getElementById('regPass2').value = '';
+      switchAuthTab('login');
+    }
+
+    function login() {
+      var user = document.getElementById('loginUser').value.trim();
+      var pass = document.getElementById('loginPass').value;
+      var users = DB.getUsers();
+      var found = null;
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].username === user && users[i].password === pass) { found = users[i]; break; }
+      }
+      if (!found) return toast('Usuário ou senha incorretos!', 'error');
+      currentUser = found;
+      DB.setSession({ username: found.username, loginAt: new Date().toISOString() });
+      showApp();
+      toast('Bem-vindo, ' + found.username + '!', 'success');
+    }
+
+    function logout() {
+      currentUser = null;
+      DB.clearSession();
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+    }
+
+    function showApp() {
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('currentUser').textContent = currentUser.username;
+      renderItems();
+      updateStats();
+    }
+
+    function openModal(editId) {
+      editingId = editId || null;
+      photoData = '';
+      document.getElementById('modalTitle').textContent = editingId ? '✏️ Editar Relato' : '➕ Novo Relato';
+      document.getElementById('modal').classList.remove('hidden');
+      document.getElementById('photoPreview').innerHTML = '';
+      document.getElementById('itemForm').reset();
+      document.getElementById('editId').value = '';
+      if (editingId) {
+        var items = DB.getItems();
+        var item = null;
+        for (var i = 0; i < items.length; i++) { if (items[i].id === editingId) { item = items[i]; break; } }
+        if (item) {
+          document.getElementById('editId').value = item.id;
+          document.getElementById('itemTitle').value = item.title;
+          document.getElementById('itemDesc').value = item.description;
+          document.getElementById('itemLocation').value = item.location;
+          document.getElementById('itemContact').value = item.contact;
+          document.getElementById('itemReward').value = item.reward || '';
+          document.getElementById('itemType').value = item.type;
+          if (item.photo) { photoData = item.photo; document.getElementById('photoPreview').innerHTML = '<img src="' + item.photo + '" style="max-width:200px;border-radius:8px;">'; }
+        }
+      }
+    }
+
+    function closeModal() {
+      editingId = null;
+      photoData = '';
+      document.getElementById('modal').classList.add('hidden');
+      document.getElementById('itemForm').reset();
+      document.getElementById('photoPreview').innerHTML = '';
+    }
+
+    function previewPhoto(input) {
+      var file = input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) { photoData = e.target.result; document.getElementById('photoPreview').innerHTML = '<img src="' + e.target.result + '" style="max-width:200px;border-radius:8px;">'; };
+      reader.readAsDataURL(file);
+    }
+
+    function saveItem(e) {
+      e.preventDefault();
+      var item = {
+        id: editingId || Date.now().toString(),
+        title: document.getElementById('itemTitle').value.trim(),
+        description: document.getElementById('itemDesc').value.trim(),
+        location: document.getElementById('itemLocation').value.trim(),
+        contact: document.getElementById('itemContact').value.trim(),
+        reward: document.getElementById('itemReward').value.trim(),
+        type: document.getElementById('itemType').value,
+        status: 'active',
+        date: new Date().toISOString(),
+        photo: photoData
+      };
+      var items = DB.getItems();
+      if (editingId) {
+        var idx = -1;
+        for (var i = 0; i < items.length; i++) { if (items[i].id === editingId) { idx = i; break; } }
+        if (idx > -1) items[idx] = item;
+      } else {
+        items.unshift(item);
+      }
+      DB.setItems(items);
+      renderItems();
+      updateStats();
+      closeModal();
+      toast('Item salvo!', 'success');
+    }
+
+    function deleteItem(id) {
+      if (!confirm('Confirmar exclusão?')) return;
+      var items = DB.getItems();
+      var filtered = [];
+      for (var i = 0; i < items.length; i++) { if (items[i].id !== id) filtered.push(items[i]); }
+      DB.setItems(filtered);
+      renderItems();
+      updateStats();
+      toast('Item excluído.', 'success');
+    }
+
+    function toggleResolved(id) {
+      var items = DB.getItems();
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].id === id) { items[i].status = items[i].status === 'active' ? 'resolved' : 'active'; break; }
+      }
+      DB.setItems(items);
+      renderItems();
+      updateStats();
+    }
+
+    function renderItems() {
+      var search = document.getElementById('searchInput').value.toLowerCase();
+      var typeFilter = document.getElementById('filterType').value;
+      var statusFilter = document.getElementById('filterStatus').value;
+      var allItems = DB.getItems();
+      var items = [];
+      for (var i = 0; i < allItems.length; i++) {
+        var item = allItems[i];
+        var matchSearch = !search || item.title.toLowerCase().indexOf(search) !== -1 || item.description.toLowerCase().indexOf(search) !== -1;
+        var matchType = !typeFilter || item.type === typeFilter;
+        var matchStatus = !statusFilter || item.status === statusFilter;
+        if (matchSearch && matchType && matchStatus) items.push(item);
+      }
+      var list = document.getElementById('itemsList');
+      if (!items.length) {
+        list.innerHTML = '<div class="empty-state"><div class="icon">📭</div><h3>Nenhum item encontrado</h3><p>Cadastre seu primeiro item!</p></div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var typeClass = item.type === 'lost' ? 'type-lost' : 'type-found';
+        var resolvedClass = item.status === 'resolved' ? 'resolved' : '';
+        var imgHtml = item.photo ? '<img src="' + item.photo + '" class="item-img">' : '<div class="item-img-placeholder">📷</div>';
+        var badgeType = item.type === 'lost' ? '<span class="badge badge-lost">📦 PERDIDO</span>' : '<span class="badge badge-found">✅ ENCONTRADO</span>';
+        var badgeStatus = item.status === 'resolved' ? '<span class="badge badge-resolved">✅ RESOLVIDO</span>' : '<span class="badge badge-active">⏳ EM ABERTO</span>';
+        var rewardHtml = item.reward ? '<span>🏆 R$ ' + escapeHtml(item.reward) + '</span>' : '';
+        var resolveBtnBg = item.status === 'resolved' ? 'linear-gradient(45deg,#00ff88,#00cc66)' : 'linear-gradient(45deg,#ffaa00,#ff8800)';
+        var resolveBtnText = item.status === 'resolved' ? '↩️ Reabrir' : '✓ Resolver';
+        html += '<div class="item-card ' + typeClass + ' ' + resolvedClass + '">' +
+          imgHtml +
+          '<div class="item-info">' +
+            '<h3>' + escapeHtml(item.title) + '</h3>' +
+            '<div style="margin:0.5rem 0;">' + badgeType + badgeStatus + '</div>' +
+            '<p>' + escapeHtml(item.description) + '</p>' +
+            '<div class="item-meta">' +
+              '<span>📍 ' + escapeHtml(item.location) + '</span>' +
+              '<span>📞 ' + escapeHtml(item.contact) + '</span>' +
+              '<span>📅 ' + new Date(item.date).toLocaleString('pt-BR') + '</span>' +
+              rewardHtml +
+            '</div>' +
+          '</div>' +
+          '<div class="item-actions">' +
+            '<button onclick="openModal(\'' + item.id + '\')">✏️ Editar</button>' +
+            '<button onclick="toggleResolved(\'' + item.id + '\')" style="background:' + resolveBtnBg + ';">' + resolveBtnText + '</button>' +
+            '<button class="btn-danger" onclick="deleteItem(\'' + item.id + '\')">🗑️ Excluir</button>' +
+          '</div>' +
+        '</div>';
+      }
+      list.innerHTML = html;
+    }
+
+    function updateStats() {
+      var items = DB.getItems();
+      var total = items.length;
+      var lost = 0, found = 0, active = 0, resolved = 0;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type === 'lost') lost++;
+        if (items[i].type === 'found') found++;
+        if (items[i].status === 'active') active++;
+        if (items[i].status === 'resolved') resolved++;
+      }
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statLost').textContent = lost;
+      document.getElementById('statFound').textContent = found;
+      document.getElementById('statActive').textContent = active;
+      document.getElementById('statResolved').textContent = resolved;
+    }
+
+    function exportData() {
+      var dataStr = JSON.stringify(DB.getItems(), null, 2);
+      var blob = new Blob([dataStr], {type:'application/json'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'achados-backup-' + new Date().toISOString().slice(0,10) + '.json';
+      a.click();
+      toast('Dados exportados!', 'success');
+    }
+
+    function importData() {
+      var input = document.createElement('input');
+      input.type = 'file'; input.accept = '.json';
+      input.onchange = function(e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          try {
+            var imported = JSON.parse(ev.target.result);
+            if (Array.isArray(imported)) {
+              DB.setItems(imported);
+              renderItems(); updateStats();
+              toast('Importado com sucesso!', 'success');
+            } else { toast('Arquivo inválido!', 'error'); }
+          } catch(err) { toast('Erro ao importar!', 'error'); }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text.replace(/&/g,'&amp;').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
+    }
+
+    // Auto-login
+    (function() {
+      var session = DB.getSession();
+      if (session && session.username) {
+        var users = DB.getUsers();
+        var found = null;
+        for (var i = 0; i < users.length; i++) {
+          if (users[i].username === session.username) { found = users[i]; break; }
+        }
+        if (found) { currentUser = found; showApp(); }
+      }
+    })();
+  </script>
+</body>
+</html>
